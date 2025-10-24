@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7 Cagney Group Chat</title>
+<style>
+body { font-family: Arial; margin:20px; }
+#chatWindow { height:300px; overflow-y:scroll; border:1px solid #ccc; padding:10px; margin-bottom:10px; }
+input { padding:5px; margin:5px 0; }
+button { padding:5px 10px; cursor:pointer; }
+.message { margin:3px 0; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<h1>7 Cagney Group Chat</h1>
+<input type="text" id="name" placeholder="Your name"><br>
+<div id="chatWindow"></div>
+<input type="text" id="message" placeholder="Message">
+<button onclick="sendMessage()">Send</button>
+
+<script>
+/* Firebase config */
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* Listen for new messages */
+db.collection('chat').orderBy('timestamp')
+  .onSnapshot(snapshot=>{
+    const chat = document.getElementById('chatWindow');
+    chat.innerHTML="";
+    snapshot.forEach(doc=>{
+        const m = doc.data();
+        chat.innerHTML += `<div class="message"><b>${m.name}:</b> ${m.text}</div>`;
+    });
+    chat.scrollTop = chat.scrollHeight;
+  });
+
+/* Send message */
+async function sendMessage(){
+    const name = document.getElementById('name').value || "Anonymous";
+    const text = document.getElementById('message').value;
+    if(!text) return;
+    await db.collection('chat').add({
+        name, 
+        text,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById('message').value="";
+}
+</script>
+
+</body>
+</html>
