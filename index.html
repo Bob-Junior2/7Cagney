@@ -1,380 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Real-Time Group Chat</title>
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Set Inter font -->
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f7f7f7;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        #chat-container {
-            max-width: 900px;
-            width: 100%;
-            height: 90vh;
-            display: flex;
-            flex-direction: column;
-            border-radius: 1rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            background-color: white;
-        }
-        /* Custom scrollbar for message area */
-        #messages {
-            scrollbar-width: thin;
-            scrollbar-color: #9ca3af #f3f4f6;
-        }
-        #messages::-webkit-scrollbar {
-            width: 8px;
-        }
-        #messages::-webkit-scrollbar-track {
-            background: #f3f4f6;
-        }
-        #messages::-webkit-scrollbar-thumb {
-            background-color: #9ca3af;
-            border-radius: 20px;
-            border: 2px solid #f7f7f7;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7 Cagney Live Chat</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Inter font -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f7f7f7;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+#chat-container {
+    max-width: 900px;
+    width: 100%;
+    height: 90vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    overflow: hidden;
+    background-color: white;
+}
+#messages {
+    scrollbar-width: thin;
+    scrollbar-color: #9ca3af #f3f4f6;
+}
+#messages::-webkit-scrollbar { width: 8px; }
+#messages::-webkit-scrollbar-track { background: #f3f4f6; }
+#messages::-webkit-scrollbar-thumb {
+    background-color: #9ca3af;
+    border-radius: 20px;
+    border: 2px solid #f7f7f7;
+}
+</style>
 </head>
 <body>
 
 <div id="chat-container">
-    <!-- Header -->
     <header class="bg-indigo-600 p-4 shadow-md flex justify-between items-center rounded-t-xl">
-        <h1 class="text-xl font-bold text-white">Gemini Live Chat</h1>
-        <div id="user-info" class="text-sm text-indigo-200">
-            <!-- User ID and status will be displayed here -->
-        </div>
+        <h1 class="text-xl font-bold text-white">7 Cagney Live Chat</h1>
+        <div id="user-info" class="text-sm text-indigo-200"></div>
     </header>
 
-    <!-- Message Area -->
-    <div id="messages" class="flex-grow p-4 space-y-4 overflow-y-auto">
-        <!-- Messages will be injected here -->
-        
-        <!-- NEW MANUAL CONNECT BUTTON -->
-        <div id="connect-prompt" class="text-center p-4">
-            <p class="text-gray-600 mb-4">Real-time features are awaiting connection.</p>
-            <button id="connect-button" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition duration-150 ease-in-out flex items-center justify-center mx-auto">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
-                Activate Chat
-            </button>
-        </div>
+    <div id="messages" class="flex-grow p-4 space-y-4 overflow-y-auto"></div>
 
-        <div class="text-center text-gray-500 py-4 hidden" id="loading-indicator">
-            <svg class="animate-spin h-5 w-5 mr-3 inline text-indigo-500" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-            </svg>
-            Connecting to chat...
-        </div>
-    </div>
-
-    <!-- Message Input Form -->
     <form id="message-form" class="p-4 bg-gray-50 border-t border-gray-200 flex items-center">
         <input type="text" id="message-input" placeholder="Type your message here..."
-               class="flex-grow p-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
-               required disabled>
+               class="flex-grow p-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800" required>
         <button type="submit" id="send-button"
-                class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 px-6 rounded-r-lg shadow-md transition duration-150 ease-in-out disabled:opacity-50 flex items-center justify-center" disabled>
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 px-6 rounded-r-lg shadow-md transition duration-150 ease-in-out flex items-center justify-center">
             Send
         </button>
     </form>
 </div>
 
-<!-- Firebase SDK Imports (Module setup) -->
+<!-- Firebase SDKs -->
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // --- Global Variables (Mandatory for Canvas Environment) ---
-    // These variables are provided by the hosting environment.
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    // Check if firebaseConfig is provided and is a non-empty object
-    const rawFirebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
-    let hasFirebaseConfig = Object.keys(rawFirebaseConfig).length > 0;
-    // Use the provided config or a dummy object to prevent initializeApp crash
-    let firebaseConfig = hasFirebaseConfig ? rawFirebaseConfig : { apiKey: "dummy", projectId: "dummy" };
+// --- Firebase Config ---
+const __firebase_config = {
+  apiKey: "AIzaSyA3fbaYTDtxF6CRJxubVnCF62Nc715BFNs",
+  authDomain: "cagney.firebaseapp.com",
+  projectId: "cagney",
+  storageBucket: "cagney.firebasestorage.app",
+  messagingSenderId: "905894176247",
+  appId: "1:905894176247:web:f33752b3b3679fdc2f7af2",
+  measurementId: "G-F7P17X5W82"
+};
 
-    let initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+// Initialize Firebase
+const app = initializeApp(__firebase_config);
+const db = getFirestore(app);
+const auth = getAuth(app);
+await setPersistence(auth, browserLocalPersistence);
 
-    // --- DOM Elements ---
-    const messagesEl = document.getElementById('messages');
-    const messageForm = document.getElementById('message-form');
-    const messageInput = document.getElementById('message-input');
-    const sendButton = document.getElementById('send-button');
-    const userInfoEl = document.getElementById('user-info');
-    const loadingIndicator = document.getElementById('loading-indicator');
-    const connectPrompt = document.getElementById('connect-prompt');
-    const connectButton = document.getElementById('connect-button');
+// DOM Elements
+const messagesEl = document.getElementById('messages');
+const messageForm = document.getElementById('message-form');
+const messageInput = document.getElementById('message-input');
+const userInfoEl = document.getElementById('user-info');
 
-    // --- Firebase Setup ---
-    let db, auth;
-    let userId = null;
-    let userName = null;
-    let isAuthReady = false;
-    let isFirebaseFunctional = false; 
+let userId = null;
+let userName = null;
 
-    // Utility function to generate a simple, consistent color based on userId
-    const getColorForUser = (id) => {
-        let hash = 0;
-        for (let i = 0; i < id.length; i++) {
-            hash = id.charCodeAt(i) + ((hash << 5) - hash);
-        }
-        let color = '#';
-        for (let i = 0; i < 3; i++) {
-            let value = (hash >> (i * 8)) & 0xFF;
-            color += ('00' + value.toString(16)).substr(-2);
-        }
-        // Use a desaturated, readable version for better UI
-        const r = parseInt(color.substring(1, 3), 16);
-        const g = parseInt(color.substring(3, 5), 16);
-        const b = parseInt(color.substring(5, 7), 16);
-        // Convert to HSL, adjust lightness/saturation, convert back to hex
-        const h = Math.round(Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) / Math.PI * 180);
-        const s = 60; // Desaturation
-        const l = 40; // Darker for text
-        return `hsl(${h}, ${s}%, ${l}%)`;
-    };
+// Utility: color per user
+const getColorForUser = (id) => {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) hash = id.charCodeAt(i) + ((hash << 5) - hash);
+    const r = (hash >> 0) & 0xFF;
+    const g = (hash >> 8) & 0xFF;
+    const b = (hash >> 16) & 0xFF;
+    return `rgb(${r}, ${g}, ${b})`;
+};
 
-    /**
-     * Sets up the Firebase Authentication State Change Listener.
-     * MUST be called only after the 'auth' object has been initialized.
-     */
-    const setupAuthListener = () => {
-        onAuthStateChanged(auth, (user) => {
-            if (!isFirebaseFunctional) return;
+// --- Authentication ---
+signInAnonymously(auth).catch(console.error);
 
-            if (user) {
-                userId = user.uid;
-                // Use the full userId for sharing/identification as per instructions
-                userName = "User-" + userId.substring(0, 8);
-                userInfoEl.innerHTML = `Signed in as <span class="font-mono text-xs p-1 rounded-md bg-indigo-500 text-white" title="Your User ID">${userId}</span>`;
-                isAuthReady = true;
-                
-                // Clear the messages area before setting up the listener
-                messagesEl.innerHTML = ''; 
-                
-                // Once authenticated, start listening for messages
-                setupMessageListener();
-            } else {
-                userId = null;
-                userName = null;
-                userInfoEl.textContent = 'Disconnected';
-                isAuthReady = false;
-            }
-            sendButton.disabled = !isAuthReady;
-            messageInput.disabled = !isAuthReady;
-        });
-    };
-
-    const initializeFirebase = () => {
-        try {
-            // Re-evaluate global variables in case they were injected late
-            const currentRawFirebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
-            hasFirebaseConfig = Object.keys(currentRawFirebaseConfig).length > 0;
-            firebaseConfig = hasFirebaseConfig ? currentRawFirebaseConfig : { apiKey: "dummy", projectId: "dummy" };
-            initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-
-            if (!hasFirebaseConfig) {
-                throw new Error("Missing Firebase configuration. Please activate the chat.");
-            }
-
-            const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
-            auth = getAuth(app); // <-- 'auth' is now defined
-
-            setupAuthListener(); // <-- Attach listener after 'auth' is defined
-
-            setLogLevel('debug');
-            isFirebaseFunctional = true;
-            
-            connectPrompt.classList.add('hidden');
-            loadingIndicator.classList.remove('hidden');
-
-            initializeAuth(); // Start authentication process (sign-in)
-
-        } catch (e) {
-            console.error("Firebase initialization failed:", e);
-            isFirebaseFunctional = false;
-            loadingIndicator.classList.add('hidden');
-            connectPrompt.classList.remove('hidden'); // Show button again if initialization fails
-            
-            // Show clear error message if configuration was missing
-            if (e.message.includes("Missing Firebase configuration")) {
-                 messagesEl.innerHTML = `<div class="text-red-500 text-center p-4 rounded-lg bg-red-50 shadow-inner">
-                                    <p class="font-bold">Chat Feature Disabled</p>
-                                    <p class="text-sm mt-1">Real-time connection is required. Please click 'Activate Chat'.</p>
-                                </div>`;
-            } else {
-                messagesEl.innerHTML = `<div class="text-red-500 text-center p-4 rounded-lg bg-red-50 shadow-inner">
-                                    <p class="font-bold">Initialization Error</p>
-                                    <p class="text-sm mt-1">A critical error occurred. Check console for details.</p>
-                                </div>`;
-            }
-        }
-    };
-
-
-    // --- Authentication Logic ---
-    const initializeAuth = async () => {
-        if (!isFirebaseFunctional) return;
-        try {
-            await setPersistence(auth, browserLocalPersistence);
-
-            if (initialAuthToken) {
-                console.log("Signing in with custom token...");
-                await signInWithCustomToken(auth, initialAuthToken);
-            } else {
-                console.log("Signing in anonymously...");
-                await signInAnonymously(auth);
-            }
-        } catch (error) {
-            console.error("Authentication failed:", error);
-            // Fallback to anonymous sign-in if custom token fails
-            try {
-                await signInAnonymously(auth);
-            } catch (anonError) {
-                console.error("Anonymous sign-in failed:", anonError);
-                messagesEl.innerHTML = `<div class="text-red-500 text-center">Fatal Error: Cannot authenticate user.</div>`;
-                loadingIndicator.classList.add('hidden');
-            }
-        }
-    };
-
-    // --- Initial Check and Manual Connect Setup ---
-    // Check if configuration is immediately available. If not, wait for the button click.
-    if (hasFirebaseConfig) {
-        initializeFirebase();
-    } else {
-        // Show the manual connect prompt
-        connectPrompt.classList.remove('hidden');
-        loadingIndicator.classList.add('hidden');
-        messagesEl.innerHTML = `<div class="text-red-500 text-center p-4 rounded-lg bg-red-50 shadow-inner">
-                                    <p class="font-bold">Chat Feature Disabled</p>
-                                    <p class="text-sm mt-1">Real-time connection is required. Please click 'Activate Chat'.</p>
-                                </div>`;
-        
-        // Add listener for manual activation
-        connectButton.addEventListener('click', initializeFirebase);
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        userId = user.uid;
+        userName = "User-" + userId.substring(0,8);
+        userInfoEl.textContent = `Signed in as ${userName}`;
+        setupMessageListener();
     }
+});
 
+// --- Firestore ---
+const messagesRef = collection(db, 'artifacts', '7cagney', 'public', 'data', 'messages');
 
-    // --- Firestore Operations ---
+const setupMessageListener = () => {
+    const q = query(messagesRef, orderBy("timestamp", "asc"));
+    onSnapshot(q, (snapshot) => {
+        messagesEl.innerHTML = '';
+        snapshot.forEach(doc => {
+            const message = doc.data();
+            const isSelf = message.userId === userId;
+            const align = isSelf ? 'justify-end' : 'justify-start';
+            const bubbleColor = isSelf ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-800';
+            const nameColor = getColorForUser(message.userId);
+            const time = message.timestamp?.toDate ? message.timestamp.toDate().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
 
-    // Public collection path for collaborative data
-    const getMessagesCollectionRef = () => {
-        // Path: /artifacts/{appId}/public/data/messages
-        return collection(db, 'artifacts', appId, 'public', 'data', 'messages');
-    };
-
-    const displayMessage = (message) => {
-        const isSelf = message.userId === userId;
-        const alignClass = isSelf ? 'justify-end' : 'justify-start';
-        const bubbleClass = isSelf ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-800';
-        const nameColor = getColorForUser(message.userId);
-
-        const timestampText = message.timestamp?.toDate ?
-            message.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) :
-            'Sending...';
-
-        const messageEl = document.createElement('div');
-        messageEl.className = `flex ${alignClass}`;
-        messageEl.innerHTML = `
-            <div class="max-w-xs md:max-w-md lg:max-w-lg rounded-xl p-3 shadow-md ${bubbleClass}">
-                ${!isSelf ? `<div class="font-bold text-sm mb-1" style="color: ${nameColor};">${message.userName}</div>` : ''}
-                <p class="whitespace-pre-wrap">${message.text}</p>
-                <span class="text-xs mt-1 block ${isSelf ? 'text-indigo-200' : 'text-gray-500'} text-right">${timestampText}</span>
-            </div>
-        `;
-        messagesEl.appendChild(messageEl);
-    };
-
-    const setupMessageListener = () => {
-        if (!isAuthReady || !isFirebaseFunctional) return;
-
-        // The loading indicator should have been hidden by onAuthStateChanged if successful
-        loadingIndicator.classList.add('hidden');
-
-        const messagesRef = getMessagesCollectionRef();
-        // Query to get all messages, ordered by timestamp
-        const q = query(messagesRef, orderBy("timestamp", "asc"));
-
-        console.log("Setting up real-time listener...");
-
-        // onSnapshot listens for real-time updates
-        onSnapshot(q, (snapshot) => {
-            snapshot.docChanges().forEach((change) => {
-                const message = change.doc.data();
-                message.id = change.doc.id;
-
-                if (change.type === "added") {
-                    // Check if the message is new or from initial load
-                    displayMessage(message);
-                    messagesEl.scrollTop = messagesEl.scrollHeight; // Auto-scroll to bottom
-                }
-                // Handle modified or removed if necessary, but typically not needed for chat append logic
-            });
-        }, (error) => {
-            console.error("Error listening to messages:", error);
-            messagesEl.innerHTML += `<div class="text-red-500 text-center">Could not load messages: ${error.message}</div>`;
-        });
-    };
-
-    // --- Event Listeners ---
-
-    messageForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const text = messageInput.value.trim();
-
-        if (text === "" || !isAuthReady || !isFirebaseFunctional) {
-            console.log("Cannot send message. Text empty or not authenticated/functional.");
-            return;
-        }
-
-        const messageData = {
-            userId: userId,
-            userName: userName,
-            text: text,
-            timestamp: serverTimestamp() // Use Firestore server timestamp
-        };
-
-        try {
-            messageInput.value = ''; // Clear input immediately
-            sendButton.disabled = true;
-
-            const messagesRef = getMessagesCollectionRef();
-            await addDoc(messagesRef, messageData);
-            console.log("Message sent successfully.");
-
-        } catch (e) {
-            console.error("Error adding document: ", e);
-            // Re-fill input if sending failed
-            messageInput.value = text;
-            // Show custom error message (not alert)
-            const errorEl = document.createElement('div');
-            errorEl.className = 'text-center text-red-500 text-sm';
-            errorEl.textContent = 'Failed to send message. Please try again.';
-            messagesEl.appendChild(errorEl);
+            const messageEl = document.createElement('div');
+            messageEl.className = `flex ${align}`;
+            messageEl.innerHTML = `
+                <div class="max-w-xs md:max-w-md lg:max-w-lg rounded-xl p-3 shadow-md ${bubbleColor}">
+                    ${!isSelf ? `<div class="font-bold text-sm mb-1" style="color:${nameColor}">${message.userName}</div>` : ''}
+                    <p class="whitespace-pre-wrap">${message.text}</p>
+                    <span class="text-xs mt-1 block ${isSelf?'text-indigo-200':'text-gray-500'} text-right">${time}</span>
+                </div>`;
+            messagesEl.appendChild(messageEl);
             messagesEl.scrollTop = messagesEl.scrollHeight;
-
-        } finally {
-            sendButton.disabled = false;
-            messageInput.focus();
-        }
+        });
     });
+};
 
+// --- Send Messages ---
+messageForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = messageInput.value.trim();
+    if (!text) return;
+    await addDoc(messagesRef, {
+        userId,
+        userName,
+        text,
+        timestamp: serverTimestamp()
+    });
+    messageInput.value = '';
+});
 </script>
 </body>
 </html>
