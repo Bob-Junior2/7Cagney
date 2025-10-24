@@ -1,207 +1,182 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>7 Cagney Live Chat</title>
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Set Inter font -->
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f7f7f7;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        #chat-container {
-            max-width: 900px;
-            width: 100%;
-            height: 90vh;
-            display: flex;
-            flex-direction: column;
-            border-radius: 1rem;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            background-color: white;
-        }
-        /* Custom scrollbar for message area */
-        #messages {
-            scrollbar-width: thin;
-            scrollbar-color: #9ca3af #f3f4f6;
-        }
-        #messages::-webkit-scrollbar {
-            width: 8px;
-        }
-        #messages::-webkit-scrollbar-track {
-            background: #f3f4f6;
-        }
-        #messages::-webkit-scrollbar-thumb {
-            background-color: #9ca3af;
-            border-radius: 20px;
-            border: 2px solid #f7f7f7;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7 Cagney Live Chat</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f7f7f7;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+#chat-container {
+  max-width: 900px;
+  width: 100%;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  overflow: hidden;
+  background-color: white;
+}
+#messages {
+  scrollbar-width: thin;
+  scrollbar-color: #9ca3af #f3f4f6;
+}
+#messages::-webkit-scrollbar { width: 8px; }
+#messages::-webkit-scrollbar-track { background: #f3f4f6; }
+#messages::-webkit-scrollbar-thumb {
+  background-color: #9ca3af;
+  border-radius: 20px;
+  border: 2px solid #f7f7f7;
+}
+</style>
 </head>
 <body>
 
 <div id="chat-container">
-    <!-- Header -->
-    <header class="bg-indigo-600 p-4 shadow-md flex justify-between items-center rounded-t-xl">
-        <h1 class="text-xl font-bold text-white">7 Cagney Live Chat</h1>
-        <div id="user-info" class="text-sm text-indigo-200">
-            <span id="initial-status">Connecting...</span>
-        </div>
-    </header>
-
-    <!-- Message Area -->
-    <div id="messages" class="flex-grow p-4 space-y-4 overflow-y-auto">
-        <!-- Messages will be injected here -->
+  <header class="bg-indigo-600 p-4 shadow-md flex justify-between items-center rounded-t-xl">
+    <h1 class="text-xl font-bold text-white">7 Cagney Live Chat</h1>
+    <div id="user-info" class="text-sm text-indigo-200">
+      <span id="initial-status">Connecting...</span>
     </div>
+  </header>
 
-    <!-- Message Input Form -->
-    <form id="message-form" class="p-4 bg-gray-50 border-t border-gray-200 flex items-center">
-        <input type="text" id="message-input" placeholder="Type your message here..."
-               class="flex-grow p-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
-               required disabled>
-        <button type="submit" id="send-button"
-                class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 px-6 rounded-r-lg shadow-md transition duration-150 ease-in-out disabled:opacity-50 flex items-center justify-center" disabled>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-        </button>
-    </form>
+  <div id="messages" class="flex-grow p-4 space-y-4 overflow-y-auto"></div>
+
+  <form id="message-form" class="p-4 bg-gray-50 border-t border-gray-200 flex items-center">
+    <input type="text" id="message-input" placeholder="Type your message here..."
+           class="flex-grow p-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-gray-800"
+           required disabled>
+    <button type="submit" id="send-button"
+            class="bg-indigo-500 hover:bg-indigo-600 text-white font-semibold py-3 px-6 rounded-r-lg shadow-md transition duration-150 ease-in-out disabled:opacity-50 flex items-center justify-center" disabled>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+    </button>
+  </form>
 </div>
 
-<!-- Firebase SDK Imports (Module setup) -->
+<!-- Firebase SDK -->
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, serverTimestamp, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-    // --- Firebase Configuration ---
-    const firebaseConfig = {
-      apiKey: "AIzaSyA3fbaYTDtxF6CRJxubVnCF62Nc715BFNs",
-      authDomain: "cagney.firebaseapp.com",
-      projectId: "cagney",
-      storageBucket: "cagney.firebasestorage.app",
-      messagingSenderId: "905894176247",
-      appId: "1:905894176247:web:f33752b3b3679fdc2f7af2",
-      measurementId: "G-F7P17X5W82"
-    };
+// --- Firebase Config ---
+const firebaseConfig = {
+  apiKey: "AIzaSyA3fbaYTDtxF6CRJxubVnCF62Nc715BFNs",
+  authDomain: "cagney.firebaseapp.com",
+  databaseURL: "https://cagney-default-rtdb.firebaseio.com/",
+  projectId: "cagney",
+  storageBucket: "cagney.firebasestorage.app",
+  messagingSenderId: "905894176247",
+  appId: "1:905894176247:web:f33752b3b3679fdc2f7af2",
+  measurementId: "G-F7P17X5W82"
+};
 
-    // --- DOM Elements ---
-    const messagesEl = document.getElementById('messages');
-    const messageForm = document.getElementById('message-form');
-    const messageInput = document.getElementById('message-input');
-    const sendButton = document.getElementById('send-button');
-    const userInfoEl = document.getElementById('user-info');
+// DOM elements
+const messagesEl = document.getElementById('messages');
+const messageForm = document.getElementById('message-form');
+const messageInput = document.getElementById('message-input');
+const sendButton = document.getElementById('send-button');
+const userInfoEl = document.getElementById('user-info');
 
-    // --- Firebase Setup ---
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
-    let userId = null;
-    let userName = null;
-    let isAuthReady = false;
+// --- Firebase Init ---
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
 
-    setLogLevel('debug');
+let userId = null;
+let userName = null;
+let isAuthReady = false;
 
-    // Utility function to generate a consistent color for a user
-    const getColorForUser = (id) => {
-        let hash = 0;
-        for (let i = 0; i < id.length; i++) hash = id.charCodeAt(i) + ((hash << 5) - hash);
-        let color = '#';
-        for (let i = 0; i < 3; i++) {
-            let value = (hash >> (i * 8)) & 0xFF;
-            color += ('00' + value.toString(16)).substr(-2);
-        }
-        return color;
-    };
+// --- Auth Setup ---
+setPersistence(auth, browserLocalPersistence).then(() => {
+  signInAnonymously(auth).catch(console.error);
+});
 
-    const getMessagesCollectionRef = () => collection(db, 'artifacts', 'cagney', 'public', 'data', 'messages');
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    userId = user.uid;
+    userName = "User-" + userId.substring(0,8);
+    userInfoEl.innerHTML = `Signed in as <span class="font-mono text-xs p-1 rounded-md bg-indigo-500 text-white">${userId}</span>`;
+    isAuthReady = true;
+    messageInput.disabled = false;
+    sendButton.disabled = false;
+    setupMessageListener();
+  } else {
+    userId = null;
+    userName = null;
+    isAuthReady = false;
+    userInfoEl.textContent = "Disconnected";
+    messageInput.disabled = true;
+    sendButton.disabled = true;
+  }
+});
 
-    const displayMessage = (message) => {
-        const isSelf = message.userId === userId;
-        const alignClass = isSelf ? 'justify-end' : 'justify-start';
-        const bubbleClass = isSelf ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-800';
-        const nameColor = getColorForUser(message.userId);
-        const timestampText = message.timestamp?.toDate ? message.timestamp.toDate().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Sending...';
+// --- Color for user ---
+const getColorForUser = (id) => {
+  let hash = 0;
+  for (let i=0;i<id.length;i++) hash = id.charCodeAt(i)+((hash<<5)-hash);
+  let color = "#";
+  for (let i=0;i<3;i++) color += ('00'+((hash>>(i*8))&0xFF).toString(16)).slice(-2);
+  return color;
+};
 
-        const messageEl = document.createElement('div');
-        messageEl.className = `flex ${alignClass}`;
-        messageEl.innerHTML = `
-            <div class="max-w-xs md:max-w-md lg:max-w-lg rounded-xl p-3 shadow-md ${bubbleClass}">
-                ${!isSelf ? `<div class="font-bold text-sm mb-1" style="color: ${nameColor};">${message.userName}</div>` : ''}
-                <p class="whitespace-pre-wrap">${message.text}</p>
-                <span class="text-xs mt-1 block ${isSelf ? 'text-indigo-200' : 'text-gray-500'} text-right">${timestampText}</span>
-            </div>
-        `;
-        messagesEl.appendChild(messageEl);
-    };
+// --- Database ref ---
+const messagesRef = ref(db, 'messages');
 
-    const setupMessageListener = () => {
-        if (!isAuthReady) return;
-        const messagesRef = getMessagesCollectionRef();
-        const q = query(messagesRef, orderBy("timestamp", "asc"));
-        onSnapshot(q, (snapshot) => {
-            snapshot.docChanges().forEach((change) => {
-                if (change.type === "added") displayMessage(change.doc.data());
-            });
-            messagesEl.scrollTop = messagesEl.scrollHeight;
-        });
-    };
+// --- Listen for new messages ---
+function setupMessageListener() {
+  onChildAdded(messagesRef, (snapshot) => {
+    const message = snapshot.val();
+    displayMessage(message);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  });
+}
 
-    const setupAuthListener = () => {
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                userId = user.uid;
-                userName = "User-" + userId.substring(0, 8);
-                userInfoEl.innerHTML = `Signed in as <span class="font-mono text-xs p-1 rounded-md bg-indigo-500 text-white" title="Your User ID">${userId}</span>`;
-                isAuthReady = true;
-                setupMessageListener();
-            } else {
-                userId = null;
-                userName = null;
-                userInfoEl.textContent = 'Disconnected';
-                isAuthReady = false;
-            }
-            sendButton.disabled = !isAuthReady;
-            messageInput.disabled = !isAuthReady;
-        });
-    };
+// --- Display message ---
+function displayMessage(message) {
+  const isSelf = message.userId === userId;
+  const alignClass = isSelf ? 'justify-end' : 'justify-start';
+  const bubbleClass = isSelf ? 'bg-indigo-500 text-white' : 'bg-gray-100 text-gray-800';
+  const nameColor = getColorForUser(message.userId);
+  const timestamp = message.timestamp ? new Date(message.timestamp).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : "Sending...";
 
-    setPersistence(auth, browserLocalPersistence).then(() => {
-        setupAuthListener();
-        signInAnonymously(auth).catch(console.error);
-    });
+  const messageEl = document.createElement('div');
+  messageEl.className = `flex ${alignClass}`;
+  messageEl.innerHTML = `
+    <div class="max-w-xs md:max-w-md lg:max-w-lg rounded-xl p-3 shadow-md ${bubbleClass}">
+      ${!isSelf ? `<div class="font-bold text-sm mb-1" style="color:${nameColor}">${message.userName}</div>` : ''}
+      <p class="whitespace-pre-wrap">${message.text}</p>
+      <span class="text-xs mt-1 block ${isSelf ? 'text-indigo-200' : 'text-gray-500'} text-right">${timestamp}</span>
+    </div>
+  `;
+  messagesEl.appendChild(messageEl);
+}
 
-    // --- Event Listeners ---
-    messageForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const text = messageInput.value.trim();
-        if (!text || !isAuthReady) return;
-
-        const messageData = {
-            userId,
-            userName,
-            text,
-            timestamp: serverTimestamp()
-        };
-
-        messageInput.value = '';
-        sendButton.disabled = true;
-        try {
-            await addDoc(getMessagesCollectionRef(), messageData);
-        } catch (err) {
-            console.error("Error sending message:", err);
-        } finally {
-            sendButton.disabled = false;
-            messageInput.focus();
-        }
-    });
-
+// --- Send message ---
+messageForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  if(!isAuthReady) return;
+  const text = messageInput.value.trim();
+  if(!text) return;
+  const newMessage = {
+    userId,
+    userName,
+    text,
+    timestamp: Date.now()
+  };
+  push(messagesRef, newMessage).catch(console.error);
+  messageInput.value = "";
+});
 </script>
+
 </body>
 </html>
